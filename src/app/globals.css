@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* ArborNet design tokens — names match the Figma "Color" variables. */
+:root {
+  --color-bg-page: #EFEAE2;
+  --color-bg-subtle: #D1D8D2;
+  --color-bg-card: #F7F4EF;
+  --color-bg-inverse: #5A4A3B;
+  --color-bg-plants: #4A6339;
+  --color-bg-animals: #3E6B7E;
+  --color-text-primary: #5A4A3B;
+  --color-text-muted: #6B5C4C;
+  --color-text-on-dark: #EFEAE2;
+  --color-text-accent: #4A6339;
+  --color-text-link: #3E6B7E;
+  --color-text-on-dark-accent: #D1D8D2;
+  --color-action-primary: #4A6339;
+  --color-accent-moss: #6E8A59;
+  --color-accent-blue: #73A0B4;
+  --color-border-default: #D1D8D2;
+  --color-border-field-on-dark: #C2BAB0;
+  --color-bg-placeholder-plant: #BBC4AB;
+  --color-bg-placeholder-animal: #BDCCD0;
+
+  --gutter: 20px;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 64px; }
+}
+
+@theme inline {
+  --color-page: var(--color-bg-page);
+  --color-subtle: var(--color-bg-subtle);
+  --color-card: var(--color-bg-card);
+  --color-inverse: var(--color-bg-inverse);
+  --color-plants: var(--color-bg-plants);
+  --color-animals: var(--color-bg-animals);
+  --color-primary: var(--color-text-primary);
+  --color-muted: var(--color-text-muted);
+  --color-on-dark: var(--color-text-on-dark);
+  --color-accent: var(--color-text-accent);
+  --color-link: var(--color-text-link);
+  --color-on-dark-accent: var(--color-text-on-dark-accent);
+  --color-action: var(--color-action-primary);
+  --color-moss: var(--color-accent-moss);
+  --color-sky: var(--color-accent-blue);
+  --color-line: var(--color-border-default);
+  --color-field-line: var(--color-border-field-on-dark);
+  --color-ph-plant: var(--color-bg-placeholder-plant);
+  --color-ph-animal: var(--color-bg-placeholder-animal);
+
+  --font-heading: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-merriweather), ui-serif, Georgia, serif;
+
+  --text-display: clamp(3rem, 1.6rem + 5.6vw, 5.5rem);
+  --text-h2: clamp(1.875rem, 1.45rem + 1.7vw, 2.75rem);
+  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Base rules live in the base layer so Tailwind utilities (e.g. rounded-full) still win. */
+@layer base {
+  body {
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-text-accent);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-text-on-dark);
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes grow-from-left {
+  from { clip-path: inset(0 50% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes grow-from-right {
+  from { clip-path: inset(0 0 0 50%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
