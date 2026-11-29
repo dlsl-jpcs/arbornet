@@ -15,8 +15,8 @@ import { Masonry } from "./Masonry";
 import { RankFilters } from "./RankFilters";
 import { ResultRow, type RowItem } from "./ResultRow";
 import { SearchField } from "./SearchField";
-import { SpeciesCard, SPECIES_BODY_H } from "./SpeciesCard";
-import { TaxonCard, TAXON_BODY_H } from "./TaxonCard";
+import { SpeciesCard } from "./SpeciesCard";
+import { TaxonCard } from "./TaxonCard";
 import { ViewToggle } from "./ViewToggle";
 
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
   initial: BrowseState;
 };
 
-type Item = { key: string; aspect: number; bodyH: number; href: string; row: RowItem; node: ReactNode };
+type Item = { key: string; href: string; row: RowItem; node: ReactNode };
 
 const BASE = "/species";
 const KIND_OPTIONS = [
@@ -127,8 +127,6 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
     const href = hrefFor({ ...state, path: t.path, q: "" });
     return {
       key: t.path.join("/"),
-      aspect: t.aspect,
-      bodyH: TAXON_BODY_H,
       href,
       row: { type: "taxon", taxon: t },
       node: <TaxonCard taxon={t} kind={kind} href={href} onSelect={selectTaxon} />,
@@ -138,8 +136,6 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
     const href = `/species/${s.slug}`;
     return {
       key: s.slug,
-      aspect: s.photoAspect,
-      bodyH: SPECIES_BODY_H,
       href,
       row: { type: "species", species: s },
       node: <SpeciesCard species={s} href={href} />,
@@ -183,7 +179,7 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
         ))}
       </ul>
     ) : (
-      <Masonry label={label} items={items.map(({ key, aspect, bodyH, node }) => ({ key, aspect, bodyH, node }))} />
+      <Masonry label={label} items={items.map(({ key, node }) => ({ key, node }))} />
     );
 
   function results() {

@@ -4,9 +4,6 @@ import { describeCount, rankLabel } from "@/data/taxonomy";
 import type { Kind, Taxon } from "@/data/types";
 import { isPlainClick } from "./plainClick";
 
-/** Estimated body height, used by the grid until each card's real height is measured. */
-export const TAXON_BODY_H = 148;
-
 type Props = { taxon: Taxon; kind: Kind; href: string; onSelect: (taxon: Taxon) => void };
 
 /** A group in the taxonomic tree. A plain click drills in; modified clicks open the link normally. */
@@ -19,9 +16,9 @@ export function TaxonCard({ taxon, kind, href, onSelect }: Props) {
         e.preventDefault();
         onSelect(taxon);
       }}
-      className="group block overflow-hidden rounded-[20px] border border-line bg-card motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(90,74,59,0.14)]"
+      className="group flex w-full flex-col overflow-hidden rounded-[20px] border border-line bg-card motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(90,74,59,0.14)]"
     >
-      <div aria-hidden="true" style={{ aspectRatio: taxon.aspect }}>
+      <div aria-hidden="true" className="aspect-[4/3] shrink-0">
         <PhotoPlaceholder kind={kind === "plants" ? "plant" : "animal"} className="h-full w-full" />
       </div>
       <div className="flex flex-col gap-1.5 px-4 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">

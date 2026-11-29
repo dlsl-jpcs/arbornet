@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ResultRow } from "@/components/species/ResultRow";
-import { SpeciesCard, SPECIES_BODY_H } from "@/components/species/SpeciesCard";
-import { TaxonCard, TAXON_BODY_H } from "@/components/species/TaxonCard";
+import { SpeciesCard } from "@/components/species/SpeciesCard";
+import { TaxonCard } from "@/components/species/TaxonCard";
 import type { Species, Taxon } from "@/data/types";
 
 const order: Taxon = {
@@ -78,10 +78,6 @@ describe("TaxonCard", () => {
     render(<TaxonCard taxon={{ ...order, name }} kind="plants" href="/species" onSelect={() => {}} />);
     expect(screen.getByRole("link")).toHaveTextContent(name);
   });
-
-  it("exports a fixed body height for layout", () => {
-    expect(TAXON_BODY_H).toBe(148);
-  });
 });
 
 describe("SpeciesCard", () => {
@@ -92,7 +88,6 @@ describe("SpeciesCard", () => {
     expect(screen.getByText("Pterocarpus indicus").tagName).toBe("I");
     expect(screen.getByText("Fabaceae")).toBeInTheDocument();
     expect(screen.queryByRole("img")).toBeNull();
-    expect(SPECIES_BODY_H).toBe(116);
   });
 
   it("handles hybrid names", () => {
