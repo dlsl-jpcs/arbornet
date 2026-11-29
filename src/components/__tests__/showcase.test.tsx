@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SpeciesShowcase } from "@/components/home/SpeciesShowcase";
 import type { Kind, Species } from "@/data/types";
 
-const sp = (slug: string, commonName: string, kind: Kind): Species => ({ slug, commonName, scientificName: `${commonName} sci`, kind });
+const sp = (slug: string, commonName: string, kind: Kind): Species => ({ slug, commonName, scientificName: `${commonName} sci`, kind, taxonomy: { top: "T", class: "C", order: "O", family: "F", genus: "G" }, photoAspect: 1 });
 const featured: Record<Kind, Species[]> = {
   plants: [sp("narra", "Narra", "plants"), sp("banaba", "Banaba", "plants"), sp("molave", "Molave", "plants")],
   animals: [sp("bulbul", "Philippine bulbul", "animals"), sp("fantail", "Pied fantail", "animals"), sp("rose", "Common rose", "animals")],

@@ -87,7 +87,7 @@ it("formats full ISO timestamps in Philippine time", () => {
 it("renders the showcase when one kind has no species", () => {
   render(
     <SpeciesShowcase
-      featured={{ plants: [{ slug: "narra", commonName: "Narra", scientificName: "Pterocarpus indicus", kind: "plants" }], animals: [] }}
+      featured={{ plants: [{ slug: "narra", commonName: "Narra", scientificName: "Pterocarpus indicus", kind: "plants", taxonomy: { top: "T", class: "C", order: "O", family: "F", genus: "G" }, photoAspect: 1 }], animals: [] }}
     />,
   );
   expect(screen.getByRole("link", { name: /Narra/ })).toBeInTheDocument();

@@ -1,10 +1,29 @@
 export type Kind = "plants" | "animals";
 
+/** Taxonomic ranks below the kingdom. `top` is Division for plants and Phylum for animals. */
+export type RankKey = "top" | "class" | "order" | "family" | "genus";
+export type Taxonomy = Record<RankKey, string>;
+
 export type Species = {
   slug: string;
   commonName: string;
   scientificName: string;
   kind: Kind;
+  taxonomy: Taxonomy;
+  /** Photo width ÷ height; the grid sizes cards from this before the image loads. */
+  photoAspect: number;
+};
+
+/** A group in the taxonomic tree (e.g. the order Fabales), as shown on a card. */
+export type Taxon = {
+  rank: RankKey;
+  name: string;
+  commonName?: string;
+  /** Names from the top rank down to and including this taxon. */
+  path: string[];
+  speciesCount: number;
+  childCount: number;
+  aspect: number;
 };
 
 export type Post = {

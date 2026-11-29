@@ -4,6 +4,7 @@ import "server-only";
  * Placeholder data for the home page. Server-only: every function is async and typed,
  * so swapping in the real backend means changing only these bodies.
  */
+import { getAllSpecies } from "./species";
 import type { ContactInfo, HomeStats, Kind, KindAnalytics, Post, Species } from "./types";
 
 export async function getSpeciesAnalytics(): Promise<Record<Kind, KindAnalytics>> {
@@ -44,17 +45,9 @@ export async function getSpeciesAnalytics(): Promise<Record<Kind, KindAnalytics>
   };
 }
 
-const FEATURED: Record<Kind, Species[]> = {
-  plants: [
-    { slug: "narra", commonName: "Narra", scientificName: "Pterocarpus indicus", kind: "plants" },
-    { slug: "banaba", commonName: "Banaba", scientificName: "Lagerstroemia speciosa", kind: "plants" },
-    { slug: "molave", commonName: "Molave", scientificName: "Vitex parviflora", kind: "plants" },
-  ],
-  animals: [
-    { slug: "philippine-bulbul", commonName: "Philippine bulbul", scientificName: "Hypsipetes philippinus", kind: "animals" },
-    { slug: "philippine-pied-fantail", commonName: "Philippine pied fantail", scientificName: "Rhipidura nigritorquis", kind: "animals" },
-    { slug: "common-rose", commonName: "Common rose", scientificName: "Pachliopta aristolochiae", kind: "animals" },
-  ],
+const FEATURED_SLUGS: Record<Kind, string[]> = {
+  plants: ["narra", "banaba", "molave"],
+  animals: ["philippine-bulbul", "philippine-pied-fantail", "common-rose"],
 };
 
 const POSTS: Post[] = [
@@ -100,7 +93,9 @@ export async function getHomeStats(): Promise<HomeStats> {
 }
 
 export async function getFeaturedSpecies(): Promise<Record<Kind, Species[]>> {
-  return FEATURED;
+  const all = await getAllSpecies();
+  const pick = (kind: Kind) => FEATURED_SLUGS[kind].flatMap((slug) => all.filter((s) => s.slug === slug));
+  return { plants: pick("plants"), animals: pick("animals") };
 }
 
 export async function getLatestPosts(limit = 6): Promise<Post[]> {

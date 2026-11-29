@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import type { Kind, Species } from "@/data/types";
 
 type Props = { featured: Record<Kind, Species[]>; intervalMs?: number };
@@ -55,30 +56,12 @@ export function SpeciesShowcase({ featured, intervalMs = 6000 }: Props) {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div
-        role="radiogroup"
-        aria-label="Show plants or animals"
-        className="inline-flex w-fit gap-1 rounded-full bg-subtle p-1"
-      >
-        {kinds.map((k) => {
-          const on = k.kind === activeKind;
-          return (
-            <button
-              key={k.kind}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => choose(k.kind)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 font-heading font-semibold transition-colors ${
-                on ? "bg-action text-on-dark" : "text-primary hover:bg-card/60"
-              }`}
-            >
-              <Icon name={k.icon} size={18} />
-              {k.label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedSwitch
+        label="Show plants or animals"
+        options={kinds.map((k) => ({ value: k.kind, label: k.label, icon: k.icon }))}
+        value={activeKind}
+        onChange={choose}
+      />
 
       <div className="relative">
         <div

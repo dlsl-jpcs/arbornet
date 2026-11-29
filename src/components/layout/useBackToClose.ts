@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-const KEY = "arbornetOverlay";
+/** `history.state` key marking the entry an open overlay owns. */
+export const OVERLAY_KEY = "arbornetOverlay";
+const KEY = OVERLAY_KEY;
 
 /**
  * On phones, an open overlay owns one history entry so the Android back

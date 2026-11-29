@@ -1,25 +1,48 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { StubPage } from "@/components/layout/StubPage";
+import { ContactSection } from "@/components/home/ContactSection";
+import { ContactSkeleton } from "@/components/home/Skeletons";
+import { SectionBoundary } from "@/components/layout/SectionBoundary";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ResultsSkeleton } from "@/components/species/ResultsSkeleton";
+import { SpeciesBrowser } from "@/components/species/SpeciesBrowser";
+import { getContactInfo } from "@/data/home";
+import { parseBrowseState } from "@/data/species-query";
+import { getAllSpecies, getTaxonCommonNames } from "@/data/species";
 
-async function Filters({ searchParams }: { searchParams: PageProps<"/species">["searchParams"] }) {
-  const { q, kind } = await searchParams;
-  const query = typeof q === "string" ? q : undefined;
-  const filter = kind === "plants" || kind === "animals" ? kind : undefined;
-  return (
-    <p className="max-w-xl text-muted">
-      {filter ? `Showing ${filter}. ` : ""}
-      {query ? `Results for “${query}”. ` : ""}
-      Search and filters arrive with the Species page.
-    </p>
-  );
+export const metadata: Metadata = { title: "Species — ArborNet" };
+
+async function BrowserLoader({ searchParams }: { searchParams: PageProps<"/species">["searchParams"] }) {
+  const [params, species, commonNames] = await Promise.all([searchParams, getAllSpecies(), getTaxonCommonNames()]);
+  return <SpeciesBrowser species={species} commonNames={commonNames} initial={parseBrowseState(params, species)} />;
+}
+
+async function ContactBlock() {
+  return <ContactSection info={await getContactInfo()} />;
 }
 
 export default function SpeciesPage({ searchParams }: PageProps<"/species">) {
   return (
-    <StubPage title="Species">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
-        <Filters searchParams={searchParams} />
-      </Suspense>
-    </StubPage>
+    <>
+      <SiteHeader alwaysShowBar />
+      <main id="main">
+        <SectionBoundary name="Species">
+          <Suspense
+            fallback={
+              <div className="pt-[88px] md:pt-[104px] lg:pt-[120px]">
+                <ResultsSkeleton />
+              </div>
+            }
+          >
+            <BrowserLoader searchParams={searchParams} />
+          </Suspense>
+        </SectionBoundary>
+      </main>
+      <SectionBoundary name="Contact details">
+        <Suspense fallback={<ContactSkeleton />}>
+          <ContactBlock />
+        </Suspense>
+      </SectionBoundary>
+    </>
   );
 }
