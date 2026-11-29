@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { OVERLAY_KEY, useBackToClose } from "@/components/layout/useBackToClose";
+import { useModalFocus } from "@/components/layout/useModalFocus";
 
 type Props = { open: boolean; onClose: () => void; resultLabel: string; children: ReactNode };
 
@@ -30,37 +31,9 @@ export function FilterSheet({ open, onClose, resultLabel, children }: Props) {
   }, [requestClose]);
 
   useEffect(() => {
-    if (!open) return;
-    openedAt.current = window.location.href;
-    const returnTo = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeKeepingChanges();
-      }
-      if (e.key === "Tab" && ref.current) {
-        const items = ref.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], select:not([disabled])");
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
-      returnTo?.focus();
-    };
-  }, [open, closeKeepingChanges]);
+    if (open) openedAt.current = window.location.href;
+  }, [open]);
+  useModalFocus(open, ref, closeRef, closeKeepingChanges);
 
   if (!open) return null;
   return (

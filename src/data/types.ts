@@ -26,6 +26,17 @@ export type Taxon = {
   aspect: number;
 };
 
+/** One quarter of the Arboretum map: north-west, north-east, south-west, south-east. */
+export type QuadrantId = "nw" | "ne" | "sw" | "se";
+
+export type Quadrant = {
+  id: QuadrantId;
+  name: string;
+  blurb: string;
+  /** Species recorded in this quadrant, sorted by common name. */
+  species: Species[];
+};
+
 export type Post = {
   slug: string;
   tag: string;

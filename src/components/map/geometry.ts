@@ -1,0 +1,19 @@
+import type { QuadrantId } from "@/data/types";
+
+/** Shared drawing of the Arboretum, used by the home preview and the Map page. */
+export const VIEWBOX = { width: 880, height: 640 };
+
+/** The four grove shapes, one per quadrant. The river and the main path divide them. */
+export const QUADRANT_PATHS: Record<QuadrantId, string> = {
+  nw: "M60 120C120 40 300 30 380 90C450 140 430 240 340 270C250 300 90 280 60 210C40 170 40 150 60 120Z",
+  ne: "M470 60C560 20 720 40 800 110C860 170 840 270 760 300C680 330 560 300 500 240C440 180 420 90 470 60Z",
+  sw: "M120 360C200 320 360 330 420 400C480 470 430 580 320 600C210 620 90 580 70 500C55 440 70 390 120 360Z",
+  se: "M520 380C600 340 760 350 820 420C870 480 840 580 740 600C640 620 540 590 500 520C470 470 470 410 520 380Z",
+};
+
+export const QUADRANT_ORDER: QuadrantId[] = ["nw", "ne", "sw", "se"];
+
+export const RIVER_PATH = "M0 330C120 300 220 340 330 320C450 300 520 330 640 320C740 312 820 330 880 320";
+export const MAIN_PATH = "M440 0C430 120 470 220 455 330C440 440 470 540 460 640";
+export const TRAIL_PATH =
+  "M150 230C230 260 300 200 380 250C460 300 520 240 600 270C680 300 720 400 650 460C590 510 470 470 400 500C330 530 260 500 210 450";
