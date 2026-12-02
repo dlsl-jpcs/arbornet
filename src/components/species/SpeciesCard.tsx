@@ -2,7 +2,8 @@ import Link from "next/link";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import type { Species } from "@/data/types";
 
-export function SpeciesCard({ species, href }: { species: Species; href: string }) {
+/** `note` replaces the family line (e.g. "3 of 4 traits match" in description search). */
+export function SpeciesCard({ species, href, note }: { species: Species; href: string; note?: string }) {
   return (
     <Link
       href={href}
@@ -16,7 +17,9 @@ export function SpeciesCard({ species, href }: { species: Species; href: string 
           {species.commonName}
         </span>
         <i className="line-clamp-1 text-sm text-muted sm:text-[0.9375rem]">{species.scientificName}</i>
-        <span className="pt-1 text-[0.8125rem] text-muted sm:text-sm">{species.taxonomy.family}</span>
+        <span className={`pt-1 text-[0.8125rem] sm:text-sm ${note ? "font-heading font-semibold text-accent" : "text-muted"}`}>
+          {note ?? species.taxonomy.family}
+        </span>
       </div>
     </Link>
   );

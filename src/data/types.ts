@@ -69,6 +69,51 @@ export type Publication = {
   fact: string;
 };
 
+export type IucnStatus =
+  | "Extinct"
+  | "Critically Endangered"
+  | "Endangered"
+  | "Vulnerable"
+  | "Near Threatened"
+  | "Least Concern"
+  | "Data Deficient"
+  | "Not Evaluated";
+
+export type Endemicity = "Native" | "Endemic" | "Exotic";
+
+/** One block of the "Morphological Characteristics" list, e.g. Leaves for plants or Body for animals. */
+export type MorphSection = {
+  title: string;
+  traits: { label: string; value: string }[];
+  /** Free-text "Additional note" shown under the traits. */
+  note?: string;
+};
+
+/** Everything the species page shows beyond the browse-list `Species` record. */
+export type SpeciesDetail = {
+  /** Local-language name shown next to the common name, e.g. "Mangga". */
+  localName?: string;
+  iucn: IucnStatus;
+  endemicity: Endemicity;
+  /** Close-up thumbnails beside the main photo (Fruit, Bark, ...). `src` unset renders a placeholder. */
+  gallery: { label: string; src?: string }[];
+  sections: MorphSection[];
+  /** URL of a .glb model. When set, the 3D toggle on the page is enabled. */
+  model?: string;
+};
+
+/** One dropdown in the "describe it" form, e.g. Leaf → Shape. */
+export type TraitField = { id: string; label: string; options: string[] };
+
+/** A heading in the form (Leaf, Flowers, ...). `presence` adds a "Present? Yes / No" toggle that gates the fields. */
+export type TraitGroup = { id: string; label: string; presence?: boolean; fields: TraitField[] };
+
+/** The editable definition of the form; the admin panel will own this. */
+export type TraitSchema = Record<Kind, TraitGroup[]>;
+
+/** A species' recorded traits, keyed "group.field" (and "group" for presence: "yes" | "no"). */
+export type SpeciesTraits = Record<string, string>;
+
 export type HomeStats = { total: number; plants: number; animals: number };
 
 export type ContactInfo = {

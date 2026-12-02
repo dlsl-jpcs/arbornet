@@ -4,14 +4,14 @@ import type { Kind, RankKey, Species } from "./types";
 
 export type BrowseState = { kind: Kind; path: string[]; q: string; view: "grid" | "rows" };
 
-type Input = string | URLSearchParams | Record<string, string | string[] | undefined>;
+export type Input = string | URLSearchParams | Record<string, string | string[] | undefined>;
 
 /** Query-string key for each rank; the top rank is a division for plants, a phylum for animals. */
 function paramFor(kind: Kind, rank: RankKey): string {
   return rank === "top" ? (kind === "plants" ? "division" : "phylum") : rank;
 }
 
-function reader(input: Input): (name: string) => string | undefined {
+export function reader(input: Input): (name: string) => string | undefined {
   if (typeof input === "string") {
     const params = new URLSearchParams(input);
     return (name) => params.get(name) ?? undefined;

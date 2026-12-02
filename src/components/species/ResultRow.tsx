@@ -6,17 +6,25 @@ import { isPlainClick } from "./plainClick";
 
 export type RowItem = { type: "taxon"; taxon: Taxon } | { type: "species"; species: Species };
 
-type Props = { item: RowItem; kind: Kind; href: string; onSelect: (taxon: Taxon) => void };
+type Props = {
+  item: RowItem;
+  kind: Kind;
+  href: string;
+  /** Called when a taxon row is plainly clicked; species rows just navigate. */
+  onSelect?: (taxon: Taxon) => void;
+  /** Replaces the right-hand family/count text (e.g. "3 of 4 traits match"). */
+  note?: string;
+};
 
 /** The compact "Rows" presentation of a taxon or a species. */
-export function ResultRow({ item, kind, href, onSelect }: Props) {
+export function ResultRow({ item, kind, href, onSelect, note }: Props) {
   const isTaxon = item.type === "taxon";
   const placeholderKind = isTaxon ? kind : item.species.kind;
   return (
     <Link
       href={href}
       onClick={(e) => {
-        if (!isTaxon || !isPlainClick(e)) return;
+        if (!isTaxon || !onSelect || !isPlainClick(e)) return;
         e.preventDefault();
         onSelect(item.taxon);
       }}
@@ -46,8 +54,8 @@ export function ResultRow({ item, kind, href, onSelect }: Props) {
           </>
         )}
       </div>
-      <span className="hidden shrink-0 text-sm text-muted sm:block">
-        {isTaxon ? describeCount(item.taxon, kind) : item.species.taxonomy.family}
+      <span className={`hidden shrink-0 text-sm sm:block ${note ? "font-heading font-semibold text-accent" : "text-muted"}`}>
+        {note ?? (isTaxon ? describeCount(item.taxon, kind) : item.species.taxonomy.family)}
       </span>
       <Icon name="chevron-right" size={20} className="shrink-0 text-muted" />
     </Link>
