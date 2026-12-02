@@ -7,12 +7,11 @@ import { MapPreview } from "@/components/home/MapPreview";
 import { PostsCarousel } from "@/components/home/PostsCarousel";
 import { ContactSection } from "@/components/home/ContactSection";
 import { ContactSkeleton, HeroSkeleton, PostsSkeleton, SplitSkeleton } from "@/components/home/Skeletons";
-import { getContactInfo, getFeaturedSpecies, getHomeStats, getLatestPosts, getSpeciesAnalytics } from "@/data/home";
+import { getContactInfo, getHomeStats, getLatestPosts, getSpeciesAnalytics } from "@/data/home";
 
 // Each section loads its own data so one slow or failing source can't block or break the rest.
 async function HeroSection() {
-  const [stats, featured] = await Promise.all([getHomeStats(), getFeaturedSpecies()]);
-  return <Hero stats={stats} featured={featured} />;
+  return <Hero stats={await getHomeStats()} />;
 }
 async function SplitSection() {
   return <SpeciesSplit analytics={await getSpeciesAnalytics()} />;

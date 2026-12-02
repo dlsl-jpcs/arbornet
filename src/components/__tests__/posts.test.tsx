@@ -8,7 +8,8 @@ const post = (slug: string, title: string, date = "2026-12-03"): Post => ({
   date,
   tag: "Announcement",
   excerpt: "Excerpt text",
-  coverKind: "plant",
+  body: ["Body text"],
+  cover: { kind: "plant" },
 });
 const posts = [post("a", "First"), post("b", "Second"), post("c", "Third"), post("d", "Fourth")];
 

@@ -45,7 +45,7 @@ export function SpeciesSplit({ analytics }: { analytics: Record<Kind, KindAnalyt
         <section
           key={h.kind}
           aria-label={h.title}
-          className="on-dark relative isolate flex min-h-[75svh] items-end overflow-hidden text-on-dark md:aspect-square md:min-h-0 lg:max-h-[720px]"
+          className="on-dark relative isolate flex min-h-[75svh] items-end overflow-hidden text-on-dark md:min-h-[600px] lg:min-h-[720px]"
         >
           <PhotoPlaceholder kind={h.kind === "plants" ? "plant" : "animal"} hideContent className="absolute inset-0 -z-20" />
           {/* Ink tint in Multiply: text contrast never drops below the ink's own. */}

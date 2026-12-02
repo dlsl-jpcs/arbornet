@@ -39,19 +39,20 @@ export function SiteHeader({ alwaysShowBar = false }: { alwaysShowBar?: boolean 
             : "pointer-events-none -translate-y-2 border-transparent opacity-0"
         }`}
       >
-        <div className="container-site flex h-14 items-center justify-between md:h-[72px]">
+        <div className="container-site flex h-14 items-center md:h-[72px]">
           <Link href="/" aria-label="ArborNet home" tabIndex={scrolled ? 0 : -1} className="rounded">
             <Wordmark size="small" />
           </Link>
-          <Link
-            href="/species"
-            aria-label="Search species"
-            tabIndex={scrolled ? 0 : -1}
-            className="mr-14 grid size-11 place-items-center rounded-full text-primary md:mr-16"
-          >
-            <Icon name="search" size={22} />
-          </Link>
         </div>
+        {/* Pinned beside the fixed burger (same gutter offset), not to the page container. */}
+        <Link
+          href="/species"
+          tabIndex={scrolled ? 0 : -1}
+          className="absolute right-[calc(var(--gutter)+3.5rem)] top-1.5 flex h-11 items-center gap-2.5 rounded-full border border-line px-3 font-heading text-[0.9375rem] font-semibold text-primary transition-colors hover:bg-card sm:px-4 md:right-[calc(var(--gutter)+4rem)] md:top-3.5"
+        >
+          <Icon name="search" size={20} />
+          <span className="sr-only sm:not-sr-only">Search species</span>
+        </Link>
       </header>
       <button
         ref={burgerRef}

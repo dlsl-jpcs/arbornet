@@ -3,8 +3,8 @@ const block = "rounded-2xl bg-subtle/70 motion-safe:animate-pulse";
 
 export function HeroSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading" className="container-site grid gap-10 pb-12 pt-[76px] lg:grid-cols-[600px_1fr] lg:pt-28">
-      <div className="flex flex-col gap-7">
+    <div aria-busy="true" aria-label="Loading" className="container-site flex min-h-svh items-center pb-12 pt-[76px] lg:pt-28">
+      <div className="flex w-full max-w-[600px] flex-col gap-7">
         <div className={`${block} h-24 w-4/5`} />
         <div className={`${block} h-16`} />
         <div className={`${block} h-12 w-48 rounded-full`} />
@@ -14,7 +14,6 @@ export function HeroSkeleton() {
           ))}
         </div>
       </div>
-      <div className={`${block} aspect-[4/5] lg:aspect-[520/560]`} />
     </div>
   );
 }
@@ -22,8 +21,8 @@ export function HeroSkeleton() {
 export function SplitSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading" className="grid md:grid-cols-2">
-      <div className="min-h-[75svh] bg-plants md:aspect-square md:min-h-0 lg:max-h-[720px]" />
-      <div className="min-h-[75svh] bg-animals md:aspect-square md:min-h-0 lg:max-h-[720px]" />
+      <div className="min-h-[75svh] bg-plants md:min-h-[600px] lg:min-h-[720px]" />
+      <div className="min-h-[75svh] bg-animals md:min-h-[600px] lg:min-h-[720px]" />
     </div>
   );
 }

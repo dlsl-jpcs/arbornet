@@ -44,7 +44,29 @@ export type Post = {
   date: string;
   title: string;
   excerpt: string;
-  coverKind: "plant" | "animal";
+  /** Full text, one string per paragraph. */
+  body: string[];
+  /** Header/thumbnail image. Omit for a text-only post. `src` unset renders a placeholder. */
+  cover?: PostCover;
+};
+
+export type PostCover = { kind: "plant" | "animal"; src?: string; alt?: string };
+
+export type Publication = {
+  slug: string;
+  title: string;
+  /** e.g. "Thesis", "Journal article" */
+  type: string;
+  year: number;
+  authors: string[];
+  /** One string per paragraph. */
+  abstract: string[];
+  /** Link to the full paper elsewhere, when one exists. */
+  url?: string;
+  /** Downloadable PDF, e.g. "/publications/soil-health-under-narra.pdf" (file lives in /public). */
+  pdf?: string;
+  /** One-line takeaway shown as a "did you know" fact. */
+  fact: string;
 };
 
 export type HomeStats = { total: number; plants: number; animals: number };

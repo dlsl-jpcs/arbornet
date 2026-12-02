@@ -6,7 +6,6 @@ import userEvent from "@testing-library/user-event";
 import { ContactForm } from "@/components/home/ContactForm";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SpeciesSplit } from "@/components/home/SpeciesSplit";
-import { SpeciesShowcase } from "@/components/home/SpeciesShowcase";
 import { AnalyticsPanel } from "@/components/home/AnalyticsPanel";
 import { SectionBoundary } from "@/components/layout/SectionBoundary";
 import { formatPostDate } from "@/data/format";
@@ -82,16 +81,6 @@ it("keeps base focus styles in the base layer so pills stay round", () => {
 it("formats full ISO timestamps in Philippine time", () => {
   expect(formatPostDate("2026-12-03")).toBe("Dec 3, 2026");
   expect(formatPostDate("2026-12-02T20:00:00Z")).toBe("Dec 3, 2026");
-});
-
-it("renders the showcase when one kind has no species", () => {
-  render(
-    <SpeciesShowcase
-      featured={{ plants: [{ slug: "narra", commonName: "Narra", scientificName: "Pterocarpus indicus", kind: "plants", taxonomy: { top: "T", class: "C", order: "O", family: "F", genus: "G" }, photoAspect: 1 }], animals: [] }}
-    />,
-  );
-  expect(screen.getByRole("link", { name: /Narra/ })).toBeInTheDocument();
-  expect(screen.queryByRole("radio", { name: "Animals" })).not.toBeInTheDocument();
 });
 
 it("renders analytics with no groups without NaN widths", () => {

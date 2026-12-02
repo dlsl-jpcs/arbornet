@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { PostCover } from "@/components/posts/PostCover";
 import { formatPostDate } from "@/data/format";
 import type { Post } from "@/data/types";
 
@@ -11,7 +11,7 @@ export function PostCard({ post }: { post: Post }) {
       aria-labelledby={titleId}
       className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-card transition-shadow hover:shadow-[0_12px_32px_rgba(90,74,59,0.14)]"
     >
-      <PhotoPlaceholder kind={post.coverKind} className="h-[208px] shrink-0" />
+      {post.cover && <PostCover cover={post.cover} sizes="368px" className="h-[208px] shrink-0" />}
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-5">
         <p className="flex flex-wrap items-center gap-2.5">
           <span className="eyebrow rounded-full bg-action px-2.5 py-[5px] text-on-dark">{post.tag}</span>
@@ -25,7 +25,7 @@ export function PostCard({ post }: { post: Post }) {
         >
           {post.title}
         </h3>
-        <p className="line-clamp-2 text-sm leading-[1.55] text-muted">{post.excerpt}</p>
+        <p className={`text-sm leading-[1.55] text-muted ${post.cover ? "line-clamp-2" : "line-clamp-6"}`}>{post.excerpt}</p>
       </div>
     </Link>
   );

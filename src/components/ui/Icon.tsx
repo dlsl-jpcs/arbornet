@@ -13,6 +13,7 @@ export type IconName =
   | "clock"
   | "facebook"
   | "instagram"
+  | "download"
   | "close";
 
 // Same 24px paths as the Figma icon components.
@@ -25,6 +26,7 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
+  download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
   "chevron-left": <path d="M15 18l-6-6 6-6" />,
   "chevron-right": <path d="M9 18l6-6-6-6" />,
   leaf: (
