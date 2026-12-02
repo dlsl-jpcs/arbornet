@@ -1,24 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Publication } from "@/data/types";
 
+// One random number per page load. The server (and the hydrating render) use 0, so the markup
+// matches; the browser then switches to the random value without a hydration mismatch.
+let pick: number | null = null;
+const noSubscription = () => () => {};
+const clientPick = () => (pick ??= Math.random());
+
 /** A "did you know" fact from a random publication, with a link to the publications section. */
 export function PublicationFact({ publications }: { publications: Publication[] }) {
-  // First render is index 0 so server and client markup match; the random pick happens after mount.
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    setIndex(Math.floor(Math.random() * publications.length));
-  }, [publications.length]);
+  const base = useSyncExternalStore(noSubscription, clientPick, () => 0);
+  const [step, setStep] = useState(0);
+  const count = publications.length;
+  if (count === 0) return null;
 
-  const pub = publications[index];
-  if (!pub) return null;
-
-  function another() {
-    if (publications.length < 2) return;
-    setIndex((i) => (i + 1 + Math.floor(Math.random() * (publications.length - 1))) % publications.length);
-  }
+  const pub = publications[(Math.floor(base * count) + step) % count];
 
   return (
     <section aria-labelledby="rail-fact" className="flex flex-col gap-3.5 rounded-[20px] border border-line bg-card p-5">
@@ -33,10 +32,10 @@ export function PublicationFact({ publications }: { publications: Publication[] 
         <Button href="/publications" variant="secondary" arrow={false} className="whitespace-nowrap px-5 py-2.5 text-[0.9375rem]">
           View publications
         </Button>
-        {publications.length > 1 && (
+        {count > 1 && (
           <button
             type="button"
-            onClick={another}
+            onClick={() => setStep((s) => s + 1 + Math.floor(Math.random() * (count - 1)))}
             className="font-heading text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
           >
             Another fact

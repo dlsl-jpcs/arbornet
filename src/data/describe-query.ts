@@ -38,6 +38,15 @@ export function buildDescribeSearch(state: DescribeState): string {
   return text ? `?${text}` : "";
 }
 
+/** Returns `values` with one choice changed ("" clears it). Saying a group is absent ("no") discards its details. */
+export function setTraitValue(values: Record<string, string>, key: string, value: string): Record<string, string> {
+  const next = { ...values };
+  if (value) next[key] = value;
+  else delete next[key];
+  if (value === "no") for (const k of Object.keys(next)) if (k.startsWith(`${key}.`)) delete next[k];
+  return next;
+}
+
 export type Match = { species: Species; matched: number; total: number };
 
 /**

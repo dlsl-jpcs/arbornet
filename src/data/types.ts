@@ -50,7 +50,13 @@ export type Post = {
   cover?: PostCover;
 };
 
-export type PostCover = { kind: "plant" | "animal"; src?: string; alt?: string };
+export type PostCover = {
+  kind: "plant" | "animal";
+  src?: string;
+  alt?: string;
+  /** Admin demo store: id of an uploaded image (see `src/lib/admin/files.ts`). */
+  fileId?: string;
+};
 
 export type Publication = {
   slug: string;
@@ -65,6 +71,10 @@ export type Publication = {
   url?: string;
   /** Downloadable PDF, e.g. "/publications/soil-health-under-narra.pdf" (file lives in /public). */
   pdf?: string;
+  /** Admin demo store: id of an uploaded PDF (see `src/lib/admin/files.ts`). */
+  pdfFileId?: string;
+  /** Admin demo store: original file name of the uploaded PDF, for display. */
+  pdfName?: string;
   /** One-line takeaway shown as a "did you know" fact. */
   fact: string;
 };
@@ -98,8 +108,35 @@ export type SpeciesDetail = {
   /** Close-up thumbnails beside the main photo (Fruit, Bark, ...). `src` unset renders a placeholder. */
   gallery: { label: string; src?: string }[];
   sections: MorphSection[];
+  /** Main photo URL. Unset renders a placeholder. */
+  photo?: string;
   /** URL of a .glb model. When set, the 3D toggle on the page is enabled. */
   model?: string;
+};
+
+/** A species as the admin panel edits it: the public record plus everything the species page shows. */
+export type AdminSpecies = Species & {
+  localName?: string;
+  iucn: IucnStatus;
+  endemicity: Endemicity;
+  traits: SpeciesTraits;
+  /** section title → "Additional note" */
+  notes: Record<string, string>;
+  /** section title → free-text label → value, for rows that aren't dropdown traits (Bark, Diet) */
+  text: Record<string, Record<string, string>>;
+  /** Uploaded file ids (see `src/lib/admin/files.ts`). */
+  photos: { main?: string; parts: Record<string, string> };
+  model?: string;
+  /** ISO timestamp of the last save. */
+  updatedAt: string;
+};
+
+/** Everything the demo admin store starts from (and returns to on "Reset demo data"). */
+export type AdminSeed = {
+  species: AdminSpecies[];
+  schema: TraitSchema;
+  posts: Post[];
+  publications: Publication[];
 };
 
 /** One dropdown in the "describe it" form, e.g. Leaf → Shape. */

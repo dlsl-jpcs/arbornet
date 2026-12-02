@@ -14,6 +14,14 @@ export type IconName =
   | "facebook"
   | "instagram"
   | "download"
+  | "plus"
+  | "trash"
+  | "pencil"
+  | "upload"
+  | "arrow-up"
+  | "arrow-down"
+  | "external"
+  | "check"
   | "close";
 
 // Same 24px paths as the Figma icon components.
@@ -27,6 +35,19 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
   download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: (
+    <>
+      <path d="M4 7h16M10 11v6M14 11v6" />
+      <path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
+    </>
+  ),
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />,
+  upload: <path d="M12 16V5M7 9l5-5 5 5M5 20h14" />,
+  "arrow-up": <path d="M12 19V5M6 11l6-6 6 6" />,
+  "arrow-down": <path d="M12 5v14M6 13l6 6 6-6" />,
+  external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  check: <path d="M5 12l5 5L20 7" />,
   "chevron-left": <path d="M15 18l-6-6 6-6" />,
   "chevron-right": <path d="M9 18l6-6-6-6" />,
   leaf: (

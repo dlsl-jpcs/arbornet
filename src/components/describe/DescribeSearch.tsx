@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
-import { buildDescribeSearch, matchSpecies, type DescribeState } from "@/data/describe-query";
+import { buildDescribeSearch, matchSpecies, setTraitValue, type DescribeState } from "@/data/describe-query";
 import type { Species, SpeciesTraits, TraitSchema } from "@/data/types";
 import { Masonry } from "@/components/species/Masonry";
 import { ResultRow } from "@/components/species/ResultRow";
@@ -37,12 +37,7 @@ export function DescribeSearch({ species, schema, traits, initial }: Props) {
   }
 
   function setValue(key: string, value: string) {
-    const next = { ...values };
-    if (value) next[key] = value;
-    else delete next[key];
-    // Saying a group is absent (Flowers: No) discards the details chosen under it.
-    if (value === "no") for (const k of Object.keys(next)) if (k.startsWith(`${key}.`)) delete next[k];
-    commit({ ...state, values: next });
+    commit({ ...state, values: setTraitValue(values, key, value) });
   }
 
   const kindSpecies = useMemo(() => species.filter((s) => s.kind === kind), [species, kind]);

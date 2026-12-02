@@ -9,42 +9,16 @@ import "server-only";
  */
 import { getSpeciesTraits, getTraitSchema } from "./describe-data";
 import { getAllSpecies } from "./species";
-import type { Endemicity, IucnStatus, Kind, MorphSection, Species, SpeciesDetail, SpeciesTraits, TraitSchema } from "./types";
+import { buildSections, GALLERY, type SectionExtras } from "./species-sections";
+import type { Endemicity, IucnStatus, Species, SpeciesDetail } from "./types";
 
-const TBD = "Not yet documented";
-
-/** Page sections per kind. `group` pulls traits from the form schema; `labels` are free-text rows. */
-const SECTIONS: Record<Kind, { title: string; group?: string; labels?: string[] }[]> = {
-  plants: [
-    { title: "Leaves", group: "leaf" },
-    { title: "Bark", labels: ["Colour", "Texture"] },
-    { title: "Flowers", group: "flowers" },
-    { title: "Fruit", group: "fruit" },
-  ],
-  animals: [
-    { title: "Body", group: "body" },
-    { title: "Colouring", group: "colouring" },
-    { title: "Habitat", group: "habitat" },
-    { title: "Diet", labels: ["Main food", "Feeding"] },
-  ],
-};
-
-const GALLERY: Record<Kind, string[]> = {
-  plants: ["Fruit", "Bark", "Flower"],
-  animals: ["Head", "Markings", "Habitat"],
-};
-
-type Override = {
+export type Override = SectionExtras & {
   localName?: string;
   iucn: IucnStatus;
   endemicity: Endemicity;
-  /** section title → free-text label → value, for rows that aren't in the trait table */
-  text?: Record<string, Record<string, string>>;
-  /** section title → "Additional note" */
-  notes?: Record<string, string>;
 };
 
-const OVERRIDES: Record<string, Override> = {
+export const OVERRIDES: Record<string, Override> = {
   narra: {
     iucn: "Endangered",
     endemicity: "Native",
@@ -61,21 +35,6 @@ const OVERRIDES: Record<string, Override> = {
     text: { Diet: { "Main food": "Fruit and insects", Feeding: "Forages in the canopy, often in small groups" } },
   },
 };
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-function buildSections(kind: Kind, schema: TraitSchema, traits: SpeciesTraits, o?: Override): MorphSection[] {
-  return SECTIONS[kind].map(({ title, group, labels }) => {
-    const note = o?.notes?.[title];
-    const g = group ? schema[kind].find((x) => x.id === group) : undefined;
-    if (g) {
-      const rows = g.fields.map((f) => ({ label: f.label, value: traits[`${g.id}.${f.id}`] ?? TBD }));
-      if (g.presence) rows.unshift({ label: "Present", value: traits[g.id] ? cap(traits[g.id]) : TBD });
-      return { title, traits: rows, note };
-    }
-    return { title, traits: (labels ?? []).map((label) => ({ label, value: o?.text?.[title]?.[label] ?? TBD })), note };
-  });
-}
 
 export async function getSpeciesDetail(slug: string): Promise<{ species: Species; detail: SpeciesDetail } | undefined> {
   const species = (await getAllSpecies()).find((s) => s.slug === slug);

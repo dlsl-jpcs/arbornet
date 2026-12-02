@@ -9,20 +9,32 @@ type Props = {
   groups: TraitGroup[];
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
+  /** Smaller headings and labels, for use inside another form (the admin panel). */
+  compact?: boolean;
 };
 
 /** The dropdown form: one block per group (Leaf, Flowers, ...), a labelled select per field. */
-export function TraitForm({ groups, values, onChange }: Props) {
+export function TraitForm({ groups, values, onChange, compact }: Props) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className={`flex flex-col ${compact ? "gap-6" : "gap-8"}`}>
       {groups.map((g) => (
-        <TraitGroupBlock key={g.id} group={g} values={values} onChange={onChange} />
+        <TraitGroupBlock key={g.id} group={g} values={values} onChange={onChange} compact={compact} />
       ))}
     </div>
   );
 }
 
-function TraitGroupBlock({ group, values, onChange }: { group: TraitGroup; values: Record<string, string>; onChange: Props["onChange"] }) {
+function TraitGroupBlock({
+  group,
+  values,
+  onChange,
+  compact,
+}: {
+  group: TraitGroup;
+  values: Record<string, string>;
+  onChange: Props["onChange"];
+  compact?: boolean;
+}) {
   const id = useId();
   const presence = values[group.id];
   const hidden = group.presence && presence === "no";
@@ -30,7 +42,7 @@ function TraitGroupBlock({ group, values, onChange }: { group: TraitGroup; value
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <h2 id={`${id}-h`} className="font-heading text-h2 font-bold leading-none text-primary">
+        <h2 id={`${id}-h`} className={`font-heading font-bold leading-none text-primary ${compact ? "text-xl" : "text-h2"}`}>
           {group.label}
         </h2>
         {group.presence && (
@@ -58,7 +70,7 @@ function TraitGroupBlock({ group, values, onChange }: { group: TraitGroup; value
             const chosen = values[key] ?? "";
             return (
               <div key={key} className="grid items-center gap-1.5 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6">
-                <label htmlFor={`${id}-${f.id}`} className="text-lead">
+                <label htmlFor={`${id}-${f.id}`} className={compact ? "font-heading text-[0.9375rem] font-semibold" : "text-lead"}>
                   {f.label}
                 </label>
                 <div className="relative">

@@ -21,6 +21,7 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
   const [part, setPart] = useState<string | null>(null);
   const photoKind = species.kind === "plants" ? "plant" : "animal";
   const has3d = Boolean(detail.model);
+  const shownSrc = part ? detail.gallery.find((g) => g.label === part)?.src : detail.photo;
   const { taxonomy: t } = species;
 
   return (
@@ -69,12 +70,17 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border-[6px] border-[#7a6a4f] sm:flex-1">
               {mode === "2d" ? (
-                <PhotoPlaceholder
-                  key={part ?? "whole"}
-                  kind={photoKind}
-                  label={part ? `${part} photo` : undefined}
-                  className="h-full w-full"
-                />
+                shownSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- admin preview uses blob: URLs
+                  <img key={shownSrc} src={shownSrc} alt={`${species.commonName}${part ? `, ${part.toLowerCase()}` : ""}`} className="size-full object-cover" />
+                ) : (
+                  <PhotoPlaceholder
+                    key={part ?? "whole"}
+                    kind={photoKind}
+                    label={part ? `${part} photo` : undefined}
+                    className="h-full w-full"
+                  />
+                )
               ) : (
                 <div className="grid h-full w-full place-items-center bg-subtle text-muted">3D viewer coming soon</div>
               )}
@@ -97,7 +103,12 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
                         active ? "border-action" : "border-[#7a6a4f]"
                       }`}
                     >
-                      <PhotoPlaceholder kind={photoKind} hideContent className="h-full w-full" />
+                      {g.src ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- admin preview uses blob: URLs
+                        <img src={g.src} alt="" className="size-full object-cover" />
+                      ) : (
+                        <PhotoPlaceholder kind={photoKind} hideContent className="h-full w-full" />
+                      )}
                     </button>
                   </li>
                 );
