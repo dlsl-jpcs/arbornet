@@ -1,9 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
-import type { IucnStatus, Species, SpeciesDetail } from "@/data/types";
-import { MorphologyList } from "./MorphologyList";
+import { PART_SECTION, treeParts } from "@/data/tree-forms";
+import type { IucnStatus, Species, SpeciesDetail, TreePartId } from "@/data/types";
+import { MorphologyList, MorphSectionCard } from "./MorphologyList";
+
+// three.js is large, so it loads only when someone opens the 3D view.
+const TreeViewer = dynamic(() => import("./TreeViewer"), {
+  ssr: false,
+  loading: () => <p className="grid size-full place-items-center text-muted">Loading 3D model…</p>,
+});
 
 const STATUS_TONE: Record<IucnStatus, string> = {
   Extinct: "text-[#9a3b2a]",
@@ -20,7 +28,14 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
   const [mode, setMode] = useState<"2d" | "3d">("2d");
   const [part, setPart] = useState<string | null>(null);
   const photoKind = species.kind === "plants" ? "plant" : "animal";
-  const has3d = Boolean(detail.model);
+  const [treePart, setTreePart] = useState<TreePartId | null>(null);
+  const has3d = Boolean(detail.tree || detail.model);
+  const parts = detail.tree ? treeParts(detail.tree) : [];
+  const chosen = parts.find((p) => p.id === treePart);
+  const enlarged = parts
+    .filter((p) => p.id === "flowers" || p.id === "fruit")
+    .map((p, i) => (i === 0 ? p.label : p.label.toLowerCase()));
+  const chosenSection = treePart ? detail.sections.find((s) => s.title === PART_SECTION[treePart]) : undefined;
   const shownSrc = part ? detail.gallery.find((g) => g.label === part)?.src : detail.photo;
   const { taxonomy: t } = species;
 
@@ -81,6 +96,16 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
                     className="h-full w-full"
                   />
                 )
+              ) : detail.tree ? (
+                <div className="size-full bg-subtle">
+                  <TreeViewer
+                    form={detail.tree}
+                    seed={species.slug}
+                    label={`Schematic 3D model of ${species.commonName}`}
+                    selected={treePart}
+                    onSelect={setTreePart}
+                  />
+                </div>
               ) : (
                 <div className="grid h-full w-full place-items-center bg-subtle text-muted">3D viewer coming soon</div>
               )}
@@ -115,6 +140,36 @@ export function SpeciesDetailView({ species, detail }: { species: Species; detai
               })}
             </ul>
           </div>
+
+          {mode === "3d" && detail.tree && (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted">
+                Schematic model. Drag to turn it, then pick a part.
+                {enlarged.length > 0 && ` ${enlarged.join(" and ")} are drawn larger than life.`}
+              </p>
+              <div role="group" aria-label="Tree parts" className="flex flex-wrap gap-2">
+                {[{ id: null, label: "Whole tree" }, ...parts].map((p) => {
+                  const active = p.id === treePart;
+                  return (
+                    <button
+                      key={p.id ?? "whole"}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTreePart(p.id)}
+                      className={`min-h-11 rounded-full border px-4 py-2 font-heading text-[0.9375rem] font-semibold transition-colors ${
+                        active ? "border-action bg-action text-on-dark" : "border-line bg-card text-primary hover:bg-subtle"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div aria-live="polite">
+                {chosen && chosenSection && <MorphSectionCard section={chosenSection} heading={chosen.label} />}
+              </div>
+            </div>
+          )}
 
           <dl className="flex flex-col gap-1.5 text-lead">
             <div className="flex flex-wrap gap-x-2">

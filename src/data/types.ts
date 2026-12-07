@@ -112,6 +112,30 @@ export type SpeciesDetail = {
   photo?: string;
   /** URL of a .glb model. When set, the 3D toggle on the page is enabled. */
   model?: string;
+  /** Shape of the schematic 3D tree drawn in code. When set, the 3D toggle shows it. */
+  tree?: TreeForm;
+};
+
+/** A clickable part of a schematic tree; each maps to one morphology section. */
+export type TreePartId = "leaves" | "trunk" | "flowers" | "fruit";
+
+/**
+ * Proportions and colours for a schematic tree. Sizes are in metres for a mature tree; colours
+ * are display tints, not recorded traits. Leave `flowers` or `fruit` out to draw none.
+ */
+export type TreeForm = {
+  height: number;
+  crownWidth: number;
+  /** Share of the height taken by the crown, 0–1. */
+  crownDepth: number;
+  crownShape: "umbrella" | "round" | "conical" | "irregular";
+  /** Trunk diameter at the base. */
+  trunkGirth: number;
+  buttress?: boolean;
+  barkColour: string;
+  leafColour: string;
+  flowers?: { colour: string };
+  fruit?: { kind: "disc-pod" | "capsule" | "drupe" | "winged-nut" | "cone"; colour: string };
 };
 
 /** A species as the admin panel edits it: the public record plus everything the species page shows. */

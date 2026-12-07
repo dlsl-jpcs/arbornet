@@ -2,6 +2,7 @@
  * Builds the species page's "Morphological characteristics" sections. Pure and client-safe so the
  * public page (server) and the admin preview (client) render from the same logic.
  */
+import { TREE_FORMS } from "./tree-forms";
 import type { AdminSpecies, Kind, MorphSection, SpeciesDetail, SpeciesTraits, TraitSchema } from "./types";
 
 export const TBD = "Not yet documented";
@@ -62,5 +63,6 @@ export function toDetail(s: AdminSpecies, schema: TraitSchema, urls: Record<stri
     sections: buildSections(s.kind, schema, s.traits, s),
     photo: s.photos.main ? urls[s.photos.main] : undefined,
     model: s.model?.trim() || undefined,
+    tree: TREE_FORMS[s.slug],
   };
 }

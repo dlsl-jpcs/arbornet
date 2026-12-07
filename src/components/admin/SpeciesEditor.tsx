@@ -377,7 +377,7 @@ function EditorForm({ initial, original, data }: { initial: AdminSpecies; origin
             </div>
           </FormSection>
 
-          <FormSection title="3D model" description="Optional. Paste a link to a .glb file. The 3D viewer isn't built yet, so this only switches the page's 3D button on.">
+          <FormSection title="3D model" description="Optional. Paste a link to a .glb file. Narra, Almaciga, Molave, White lauan and Banaba already have a built-in schematic tree; uploaded .glb files aren't displayed yet, so this only switches the page's 3D button on.">
             <Field label="Model address" error={err("model")}>
               {(c) => <input {...c} className={inputClass} placeholder="/models/narra.glb" value={draft.model ?? ""} onChange={(e) => set("model", e.target.value)} />}
             </Field>

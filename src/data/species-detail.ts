@@ -10,6 +10,7 @@ import "server-only";
 import { getSpeciesTraits, getTraitSchema } from "./describe-data";
 import { getAllSpecies } from "./species";
 import { buildSections, GALLERY, type SectionExtras } from "./species-sections";
+import { TREE_FORMS } from "./tree-forms";
 import type { Endemicity, IucnStatus, Species, SpeciesDetail } from "./types";
 
 export type Override = SectionExtras & {
@@ -49,6 +50,7 @@ export async function getSpeciesDetail(slug: string): Promise<{ species: Species
       endemicity: o?.endemicity ?? "Native",
       gallery: GALLERY[species.kind].map((label) => ({ label })),
       sections: buildSections(species.kind, schema, traits, o),
+      tree: TREE_FORMS[slug],
     },
   };
 }

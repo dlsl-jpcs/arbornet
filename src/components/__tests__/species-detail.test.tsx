@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { TREE_FORMS } from "@/data/tree-forms";
 import userEvent from "@testing-library/user-event";
 import { SpeciesDetailView } from "@/components/species-detail/SpeciesDetailView";
 import type { Species, SpeciesDetail } from "@/data/types";
@@ -36,6 +37,30 @@ describe("SpeciesDetailView", () => {
     expect(screen.getByRole("button", { name: "3D" })).toBeDisabled();
     rerender(<SpeciesDetailView species={species} detail={{ ...detail, model: "/models/narra.glb" }} />);
     expect(screen.getByRole("button", { name: "3D" })).toBeEnabled();
+  });
+
+  it("opens a part's characteristics from the 3D tree's part buttons", async () => {
+    const user = userEvent.setup();
+    render(<SpeciesDetailView species={species} detail={{ ...detail, tree: TREE_FORMS.narra }} />);
+    await user.click(screen.getByRole("button", { name: "3D" }));
+
+    const parts = screen.getByRole("group", { name: "Tree parts" });
+    expect(within(parts).getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Whole tree",
+      "Leaves",
+      "Trunk and bark",
+      "Flowers",
+      "Fruit",
+    ]);
+
+    await user.click(within(parts).getByRole("button", { name: "Trunk and bark" }));
+    expect(screen.getByRole("heading", { name: "Trunk and bark" })).toBeInTheDocument();
+
+    await user.click(within(parts).getByRole("button", { name: "Whole tree" }));
+    expect(screen.queryByRole("heading", { name: "Trunk and bark" })).not.toBeInTheDocument();
+
+    // jsdom has no WebGL, so the viewer falls back to a message; the buttons above still work.
+    expect(await screen.findByText(/can't show the 3D model/)).toBeInTheDocument();
   });
 
   it("swaps the main photo when a thumbnail is chosen and back when chosen again", async () => {
