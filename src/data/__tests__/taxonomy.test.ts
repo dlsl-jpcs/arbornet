@@ -1,6 +1,5 @@
 import {
   aspectFor,
-  childrenAt,
   describeCount,
   normalizePath,
   optionsAt,
@@ -37,33 +36,6 @@ describe("rank labels", () => {
     expect(rankPlural("animals", "top")).toBe("Phyla");
     expect(rankPlural("plants", "genus")).toBe("Genera");
     expect(rankPlural("plants", "family")).toBe("Families");
-  });
-});
-
-describe("childrenAt", () => {
-  it("lists the top rank alphabetically with counts", () => {
-    const kids = childrenAt(species, []);
-    expect(kids.map((t) => t.name)).toEqual(["Magnoliophyta", "Pteridophyta"]);
-    expect(kids[0]).toMatchObject({ rank: "top", speciesCount: 4, childCount: 1, path: ["Magnoliophyta"] });
-  });
-
-  it("lists the next rank under a path, with full paths and common names", () => {
-    const kids = childrenAt(species, [MAG, DICOT], { Fabales: "Legumes and allies" });
-    expect(kids.map((t) => t.name)).toEqual(["Fabales", "Myrtales"]);
-    expect(kids[0]).toMatchObject({ rank: "order", speciesCount: 2, childCount: 1, commonName: "Legumes and allies", path: [MAG, DICOT, "Fabales"] });
-    expect(kids[1]).toMatchObject({ speciesCount: 2, childCount: 2 });
-    expect(kids[1].commonName).toBeUndefined();
-  });
-
-  it("returns nothing once a genus is chosen (species are listed by speciesInPath)", () => {
-    expect(childrenAt(species, [MAG, DICOT, "Fabales", "Fabaceae", "Pterocarpus"])).toEqual([]);
-  });
-
-  it("gives every taxon a stable aspect ratio and skips blank taxonomy values", () => {
-    const withBlank = [...species, sp("odd", "Odd", "Odd odd", MAG, DICOT, "  ", "Fabaceae", "Odd")];
-    const kids = childrenAt(withBlank, [MAG, DICOT]);
-    expect(kids.map((t) => t.name)).toEqual(["Fabales", "Myrtales"]);
-    expect(childrenAt(species, [])[0].aspect).toBe(aspectFor("Magnoliophyta"));
   });
 });
 

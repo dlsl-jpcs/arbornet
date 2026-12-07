@@ -50,43 +50,49 @@ beforeEach(() => {
 });
 
 describe("SpeciesBrowser — page shell", () => {
-  it("shows the title, kind switch, search, describe link and the top-level groups", () => {
+  it("shows the title, kind switch, search, describe link and every species of the kind", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "Species" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Plants" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("searchbox", { name: "Search species" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Describe it/ })).toHaveAttribute("href", "/species/describe");
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Magnoliophyta/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Pteridophyta/ })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("2 divisions");
+    expect(h2("All plants")).toBeInTheDocument();
+    const names = within(screen.getByRole("list", { name: "All plants" }))
+      .getAllByRole("link")
+      .map((a) => a.textContent ?? "");
+    expect(names).toHaveLength(4);
+    ["Banaba", "Narra", "Rain tree", "Sword brake fern"].forEach((name, i) => expect(names[i]).toContain(name));
+    expect(screen.queryByRole("link", { name: /Magnoliophyta/ })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("4 species");
   });
 
-  it("shows animals under phyla", () => {
+  it("lists every animal when animals are chosen", () => {
     setup({ kind: "animals" });
-    expect(h2("Phyla of Animalia")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("1 phylum");
+    expect(h2("All animals")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Philippine bulbul/ })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 species");
   });
 });
 
-describe("SpeciesBrowser — drilling down", () => {
-  it("opens a group in place, pushes history, updates the URL and focuses the heading", async () => {
+describe("SpeciesBrowser — narrowing the list", () => {
+  it("filters by division, pushes history and updates the URL", async () => {
     const user = userEvent.setup();
     setup();
     const before = window.history.length;
-    await user.click(screen.getByRole("link", { name: /Magnoliophyta/ }));
-    expect(h2("Classes in Magnoliophyta")).toHaveFocus();
+    await user.selectOptions(screen.getByLabelText("Division"), MAG);
+    expect(h2("Species in Magnoliophyta")).toBeInTheDocument();
     expect(window.location.search).toBe("?division=Magnoliophyta");
     expect(window.history.length).toBe(before + 1);
-    expect(screen.getByRole("status")).toHaveTextContent("1 class");
+    expect(screen.getByRole("status")).toHaveTextContent("3 species");
+    expect(screen.queryByRole("link", { name: /Sword brake fern/ })).toBeNull();
   });
 
-  it("goes back up a level with the browser Back button", async () => {
+  it("widens again with the browser Back button", async () => {
     const user = userEvent.setup();
     setup();
-    await user.click(screen.getByRole("link", { name: /Magnoliophyta/ }));
+    await user.selectOptions(screen.getByLabelText("Division"), MAG);
     window.history.back();
-    await waitFor(() => expect(h2("Divisions of Plantae")).toBeInTheDocument());
+    await waitFor(() => expect(h2("All plants")).toBeInTheDocument());
   });
 
   it("reaches species and links them to their pages", () => {
@@ -100,7 +106,7 @@ describe("SpeciesBrowser — drilling down", () => {
     const user = userEvent.setup();
     setup({ path: PTERO });
     await user.click(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("button", { name: "Plantae" }));
-    expect(h2("Divisions of Plantae")).toHaveFocus();
+    expect(h2("All plants")).toHaveFocus();
     expect(window.location.search).toBe("");
   });
 
@@ -118,7 +124,7 @@ describe("SpeciesBrowser — drilling down", () => {
     await user.click(screen.getByRole("button", { name: "Rows view" }));
     expect(screen.getByRole("button", { name: "Rows view" })).toHaveAttribute("aria-pressed", "true");
     expect(window.location.search).toBe("?view=rows");
-    expect(screen.getByRole("link", { name: /Magnoliophyta/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Narra/ })).toBeInTheDocument();
   });
 });
 
@@ -182,7 +188,7 @@ describe("SpeciesBrowser — search", () => {
 
   it("ignores a whitespace-only query", () => {
     setup({ q: "   " });
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
+    expect(h2("All plants")).toBeInTheDocument();
   });
 });
 
@@ -196,14 +202,14 @@ describe("SpeciesBrowser — empty states", () => {
     expect(within(region).getByRole("link", { name: /Describe it/ })).toHaveAttribute("href", "/species/describe");
     await user.click(within(region).getByRole("button", { name: "Clear search" }));
     expect(screen.queryByRole("region", { name: "No results" })).toBeNull();
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("2 divisions");
+    expect(h2("All plants")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("4 species");
   });
 
   it("says so when a kind has no species at all", () => {
     setup({ kind: "animals" }, base.filter((s) => s.kind === "plants"));
     expect(h2("No animals recorded yet.")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("0 phyla");
+    expect(screen.getByRole("status")).toHaveTextContent("0 species");
   });
 
   it("recovers from a path that matches nothing", async () => {
@@ -212,7 +218,7 @@ describe("SpeciesBrowser — empty states", () => {
     const region = screen.getByRole("region", { name: "No results" });
     expect(within(region).getByRole("heading", { level: 2, name: "Nothing recorded here yet." })).toBeInTheDocument();
     await user.click(within(region).getByRole("button", { name: "Clear filters" }));
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
+    expect(h2("All plants")).toBeInTheDocument();
   });
 });
 
@@ -222,7 +228,7 @@ describe("SpeciesBrowser — filters", () => {
     setup();
     const division = screen.getByLabelText("Division");
     await user.selectOptions(division, MAG);
-    expect(h2("Classes in Magnoliophyta")).toBeInTheDocument();
+    expect(h2("Species in Magnoliophyta")).toBeInTheDocument();
     expect(window.location.search).toBe("?division=Magnoliophyta");
     expect(screen.getByLabelText("Class")).toBeEnabled();
   });
@@ -234,11 +240,11 @@ describe("SpeciesBrowser — filters", () => {
     await user.click(screen.getByRole("button", { name: /^Filters/ }));
     const dialog = screen.getByRole("dialog", { name: "Filters" });
     await user.selectOptions(within(dialog).getByLabelText("Division"), MAG);
-    expect(h2("Classes in Magnoliophyta")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Show 1 class" }));
+    expect(h2("Species in Magnoliophyta")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Show 3 species" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     window.history.back();
-    await waitFor(() => expect(h2("Divisions of Plantae")).toBeInTheDocument());
+    await waitFor(() => expect(h2("All plants")).toBeInTheDocument());
   });
 });
 
@@ -253,7 +259,7 @@ describe("SpeciesBrowser — the phone filter sheet and history", () => {
     await user.selectOptions(within(dialog).getByLabelText("Class"), "Magnoliopsida");
     window.history.back();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
+    expect(h2("All plants")).toBeInTheDocument();
   });
 
   it("keeps the filters when closed with a button, without leaving a dead history entry", async () => {
@@ -265,13 +271,13 @@ describe("SpeciesBrowser — the phone filter sheet and history", () => {
     await user.click(screen.getByRole("button", { name: /^Filters/ }));
     const dialog = screen.getByRole("dialog", { name: "Filters" });
     await user.selectOptions(within(dialog).getByLabelText("Division"), MAG);
-    await user.click(within(dialog).getByRole("button", { name: "Show 1 class" }));
+    await user.click(within(dialog).getByRole("button", { name: "Show 3 species" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(h2("Classes in Magnoliophyta")).toBeInTheDocument();
+    expect(h2("Species in Magnoliophyta")).toBeInTheDocument();
     expect(window.location.search).toBe("?division=Magnoliophyta");
     expect(window.history.length).toBe(before + 1);
     window.history.back();
-    await waitFor(() => expect(h2("Divisions of Plantae")).toBeInTheDocument());
+    await waitFor(() => expect(h2("All plants")).toBeInTheDocument());
   });
 });
 
@@ -281,7 +287,7 @@ describe("SpeciesBrowser — focus after clearing", () => {
     setup();
     await user.type(screen.getByRole("searchbox"), "zzzz");
     await user.click(within(screen.getByRole("region", { name: "No results" })).getByRole("button", { name: "Clear search" }));
-    expect(h2("Divisions of Plantae")).toHaveFocus();
+    expect(h2("All plants")).toHaveFocus();
   });
 });
 

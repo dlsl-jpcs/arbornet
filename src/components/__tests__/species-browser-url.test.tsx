@@ -49,10 +49,10 @@ describe("SpeciesBrowser — following the router's URL", () => {
   it("resets when an in-app link changes the URL under it", () => {
     nav.search = "division=Magnoliophyta";
     const { rerender } = render(tree({ ...ROOT, path: [MAG] }));
-    expect(h2("Classes in Magnoliophyta")).toBeInTheDocument();
+    expect(h2("Species in Magnoliophyta")).toBeInTheDocument();
     nav.search = "";
     rerender(tree({ ...ROOT, path: [MAG] }));
-    expect(h2("Divisions of Plantae")).toBeInTheDocument();
+    expect(h2("All plants")).toBeInTheDocument();
   });
 
   it("does not undo a keystroke when the router reports the previous URL late", async () => {

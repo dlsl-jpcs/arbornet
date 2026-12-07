@@ -6,7 +6,7 @@ import { OVERLAY_KEY } from "@/components/layout/useBackToClose";
 import { Button } from "@/components/ui/Button";
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import { buildSearch, parseBrowseState, type BrowseState } from "@/data/species-query";
-import { childrenAt, RANK_KEYS, rankLabel, rankPlural, searchScope, speciesInPath } from "@/data/taxonomy";
+import { searchScope, speciesInPath } from "@/data/taxonomy";
 import type { Kind, Species, Taxon } from "@/data/types";
 import { Breadcrumb } from "./Breadcrumb";
 import { DescribeTeaser } from "./DescribeTeaser";
@@ -146,22 +146,15 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
     () => (searching ? searchScope(kindSpecies, path, query, commonNames) : null),
     [searching, kindSpecies, path, query, commonNames],
   );
-  const taxa = useMemo(() => (searching ? [] : childrenAt(kindSpecies, path, commonNames)), [searching, kindSpecies, path, commonNames]);
-  const leaf = useMemo(
+  // Browsing lists every species of the kind; each chosen rank filter narrows the list.
+  const listed = useMemo(
     () =>
-      !searching && path.length === RANK_KEYS.length
-        ? speciesInPath(kindSpecies, path).sort((a, b) => a.commonName.localeCompare(b.commonName))
-        : [],
+      searching ? [] : speciesInPath(kindSpecies, path).sort((a, b) => a.commonName.localeCompare(b.commonName)),
     [searching, kindSpecies, path],
   );
 
-  const nextRank = RANK_KEYS[path.length];
-  const total = scope ? scope.groups.length + scope.species.length : taxa.length + leaf.length;
-  const countLabel = searching
-    ? `${total} ${total === 1 ? "result" : "results"}`
-    : nextRank
-      ? `${taxa.length} ${(taxa.length === 1 ? rankLabel(kind, nextRank) : rankPlural(kind, nextRank)).toLowerCase()}`
-      : `${leaf.length} species`;
+  const total = scope ? scope.groups.length + scope.species.length : listed.length;
+  const countLabel = searching ? `${total} ${total === 1 ? "result" : "results"}` : `${listed.length} species`;
 
   const heading = (text: string, first: boolean) => (
     <h2 ref={first ? headingRef : undefined} tabIndex={-1} className={headingClass}>
@@ -224,7 +217,7 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
       );
     }
 
-    if (taxa.length === 0 && leaf.length === 0) {
+    if (listed.length === 0) {
       const none = path.length === 0;
       return (
         <section aria-label="No results" className="flex flex-col items-start gap-4 py-6 lg:py-10">
@@ -238,16 +231,11 @@ export function SpeciesBrowser({ species, commonNames, initial }: Props) {
       );
     }
 
-    const title =
-      path.length === 0
-        ? `${rankPlural(kind, "top")} of ${KINGDOM[kind]}`
-        : nextRank
-          ? `${rankPlural(kind, nextRank)} in ${path[path.length - 1]}`
-          : `Species in ${path[path.length - 1]}`;
+    const title = path.length === 0 ? `All ${kind}` : `Species in ${path[path.length - 1]}`;
     return (
       <div className="flex flex-col gap-6">
         {heading(title, true)}
-        {block(nextRank ? taxa.map(taxonItem) : leaf.map(speciesItem), title)}
+        {block(listed.map(speciesItem), title)}
       </div>
     );
   }

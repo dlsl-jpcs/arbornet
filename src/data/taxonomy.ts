@@ -92,15 +92,6 @@ function toTaxon(b: Bucket, commonNames?: Record<string, string>): Taxon {
   };
 }
 
-/** The groups one level below `path`, alphabetical. Empty once a genus is chosen. */
-export function childrenAt(species: Species[], path: string[], commonNames?: Record<string, string>): Taxon[] {
-  if (path.length >= RANK_KEYS.length) return [];
-  return collect(speciesInPath(species, path), path.length)
-    .filter((b) => b.path.length === path.length + 1)
-    .map((b) => toTaxon(b, commonNames))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
 /** "12 species · 4 genera"; a genus shows only its species count. */
 export function describeCount(taxon: Taxon, kind: Kind): string {
   const species = `${taxon.speciesCount} species`;

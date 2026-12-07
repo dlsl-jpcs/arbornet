@@ -18,6 +18,8 @@ Everything else on the page supports one of those two paths.
    - Animals: Phylum › Class › Order › Family › Genus › Species
 3. Search returns matching **groups** (any rank) *and* **species**, ranked by how well the name matches.
 4. Every rank also has its own filter, and the filters and the drill-down are the same state. Clicking a card sets that rank's filter; changing a filter moves the grid to that level.
+
+> **Changed 2026-12-07:** decisions 1, 2 and 4 are replaced. Browsing now lists every species of the kind ("All plants"), and the rank filters narrow that list from broad to specific: Division or Phylum first, then Class, Order, Family and Genus, each unlocking only after the one above is chosen. Group (taxon) cards appear only in search results.
 5. There are two display options: **Grid** (masonry, the default) and **Rows**.
 6. "Search by description" is a small teaser card that links to another page (`/species/describe`, a stub for now).
 
