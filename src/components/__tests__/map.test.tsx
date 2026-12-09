@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ArboretumMap } from "@/components/map/ArboretumMap";
-import type { Quadrant, Species } from "@/data/types";
+import type { Quadrant, QuadrantSpecies, Species } from "@/data/types";
 
-const sp = (slug: string, commonName: string, kind: Species["kind"] = "plants"): Species => ({
+const sp = (slug: string, commonName: string, count: number, kind: Species["kind"] = "plants"): QuadrantSpecies => ({
+  count,
   slug,
   commonName,
   scientificName: `${commonName} scientificus`,
@@ -13,10 +14,10 @@ const sp = (slug: string, commonName: string, kind: Species["kind"] = "plants"):
 });
 
 const quadrants: Quadrant[] = [
-  { id: "nw", name: "North-west grove", blurb: "NW blurb", species: [sp("narra", "Narra"), sp("bulbul", "Bulbul", "animals")] },
-  { id: "ne", name: "North-east grove", blurb: "NE blurb", species: [sp("molave", "Molave")] },
-  { id: "sw", name: "South-west grove", blurb: "SW blurb", species: [] },
-  { id: "se", name: "South-east grove", blurb: "SE blurb", species: [sp("duhat", "Duhat")] },
+  { id: "nw", name: "North-west grove", blurb: "NW blurb", total: 17, species: [sp("narra", "Narra", 12), sp("bulbul", "Bulbul", 5, "animals")] },
+  { id: "ne", name: "North-east grove", blurb: "NE blurb", total: 7, species: [sp("molave", "Molave", 7)] },
+  { id: "sw", name: "South-west grove", blurb: "SW blurb", total: 0, species: [] },
+  { id: "se", name: "South-east grove", blurb: "SE blurb", total: 3, species: [sp("duhat", "Duhat", 3)] },
 ];
 
 function stubMedia(hover: boolean) {
@@ -55,6 +56,9 @@ describe("ArboretumMap", () => {
       expect(within(card).getByRole("link", { name: /Narra/ })).toHaveAttribute("href", "/species/narra");
       expect(within(card).getByRole("link", { name: /Bulbul/ })).toHaveAttribute("href", "/species/bulbul");
       expect(within(card).getByText("1 plant · 1 animal")).toBeInTheDocument();
+      expect(within(card).getByText("Total recorded:")).toHaveTextContent("Total recorded: 17");
+      expect(within(card).getByRole("link", { name: /Narra.*12\s*recorded/ })).toBeInTheDocument();
+      expect(within(card).getByRole("link", { name: /Bulbul.*5\s*recorded/ })).toBeInTheDocument();
       expect(quadrantButton(/North-west/)).toHaveAttribute("aria-expanded", "true");
       await user.unhover(quadrantButton(/North-west/));
       expect(screen.queryByRole("region")).toBeNull();
@@ -134,7 +138,9 @@ describe("ArboretumMap", () => {
       const user = userEvent.setup();
       render(<ArboretumMap quadrants={quadrants} />);
       await user.hover(quadrantButton(/South-west/));
-      expect(within(screen.getByRole("region")).getByText("No species recorded here yet.")).toBeInTheDocument();
+      const card = screen.getByRole("region");
+      expect(within(card).getByText("No species recorded here yet.")).toBeInTheDocument();
+      expect(within(card).getByText("Total recorded:")).toHaveTextContent("Total recorded: 0");
     });
   });
 
@@ -148,6 +154,7 @@ describe("ArboretumMap", () => {
       await user.click(quadrantButton(/North-west/));
       const dialog = screen.getByRole("dialog", { name: "North-west grove" });
       expect(within(dialog).getByRole("link", { name: /Narra/ })).toHaveAttribute("href", "/species/narra");
+      expect(within(dialog).getByText("Total recorded:")).toHaveTextContent("Total recorded: 17");
       expect(screen.queryByRole("region")).toBeNull();
       await user.click(within(dialog).getByRole("button", { name: "Close species list" }));
       expect(screen.queryByRole("dialog")).toBeNull();

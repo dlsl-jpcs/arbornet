@@ -26,6 +26,16 @@ describe("placeholder map data", () => {
     }
   });
 
+  it("gives every species a positive count and totals them per quadrant", async () => {
+    for (const q of await getMapQuadrants()) {
+      for (const s of q.species) {
+        expect(Number.isInteger(s.count), `${s.slug} count`).toBe(true);
+        expect(s.count, `${s.slug} count`).toBeGreaterThan(0);
+      }
+      expect(q.total, q.id).toBe(q.species.reduce((sum, s) => sum + s.count, 0));
+    }
+  });
+
   it("sorts species by common name and is stable across calls", async () => {
     const first = await getMapQuadrants();
     const second = await getMapQuadrants();

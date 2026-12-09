@@ -15,6 +15,9 @@ export function QuadrantSpeciesList({ quadrant, headingId }: { quadrant: Quadran
       <p className="eyebrow mt-3 text-accent">
         {plants} {plants === 1 ? "plant" : "plants"} · {animals} {animals === 1 ? "animal" : "animals"}
       </p>
+      <p className="mt-1 text-sm font-semibold text-primary">
+        Total recorded: <span className="tabular-nums">{quadrant.total}</span>
+      </p>
       {quadrant.species.length === 0 ? (
         <p className="mt-3 text-sm text-muted">No species recorded here yet.</p>
       ) : (
@@ -26,9 +29,13 @@ export function QuadrantSpeciesList({ quadrant, headingId }: { quadrant: Quadran
                 className="flex min-h-11 items-center gap-3 py-2 hover:text-link"
               >
                 <Icon name={s.kind === "plants" ? "leaf" : "paw"} size={18} className="shrink-0 text-accent" />
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block truncate font-heading text-[0.9375rem] font-semibold text-primary">{s.commonName}</span>
                   <i className="block truncate text-[0.8125rem] text-muted">{s.scientificName}</i>
+                </span>
+                <span className="shrink-0 text-right font-heading text-[0.9375rem] font-semibold tabular-nums text-primary">
+                  {s.count}
+                  <span className="sr-only"> recorded</span>
                 </span>
               </Link>
             </li>

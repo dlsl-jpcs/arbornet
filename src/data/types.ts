@@ -29,12 +29,17 @@ export type Taxon = {
 /** One quarter of the Arboretum map: north-west, north-east, south-west, south-east. */
 export type QuadrantId = "nw" | "ne" | "sw" | "se";
 
+/** A species as recorded in one quadrant, with how many times it was recorded there. */
+export type QuadrantSpecies = Species & { count: number };
+
 export type Quadrant = {
   id: QuadrantId;
   name: string;
   blurb: string;
   /** Species recorded in this quadrant, sorted by common name. */
-  species: Species[];
+  species: QuadrantSpecies[];
+  /** Sum of `count` over every species in this quadrant. */
+  total: number;
 };
 
 export type Post = {
