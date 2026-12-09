@@ -1,20 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useActionState, useState, type FormEvent } from "react";
+import { signIn, type LoginState } from "@/app/admin/login/actions";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "./fields";
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
-/** Invite-only sign-in. Demo: any well-formed email and a password gets in; real auth replaces `signIn`. */
+/** Invite-only sign-in; credentials are checked server-side in `signIn`. */
 export function LoginForm() {
-  const router = useRouter();
+  const [state, action, pending] = useActionState<LoginState, FormData>(signIn, {});
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
@@ -23,11 +22,11 @@ export function LoginForm() {
       password: password ? undefined : "Enter your password.",
     };
     setErrors(next);
-    if (!next.email && !next.password) router.push("/admin/species");
+    if (next.email || next.password) e.preventDefault();
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-6 rounded-[20px] border border-line bg-card p-6 md:p-8">
+    <form noValidate action={action} onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-6 rounded-[20px] border border-line bg-card p-6 md:p-8">
       <div className="flex flex-col gap-2">
         <Wordmark size="small" />
         <h1 className="font-heading text-h3 font-bold leading-tight">Admin sign in</h1>
@@ -39,12 +38,14 @@ export function LoginForm() {
       <Field label="Password" error={errors.password} required>
         {(c) => <input {...c} name="password" type="password" autoComplete="current-password" className={inputClass} />}
       </Field>
-      <Button type="submit" className="w-full">
-        Sign in
+      {state.error && (
+        <p role="alert" className="rounded-xl bg-subtle px-4 py-3 font-heading text-sm font-semibold text-[#9a3b2a]">
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" className="w-full" disabled={pending}>
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="rounded-xl bg-subtle px-4 py-3 text-sm text-muted">
-        Demo mode: there&rsquo;s no real login yet, so any email and password will do.
-      </p>
     </form>
   );
 }

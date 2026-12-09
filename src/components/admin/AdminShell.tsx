@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { signOut } from "@/app/admin/login/actions";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { useBackToClose } from "@/components/layout/useBackToClose";
 import { Icon } from "@/components/ui/Icon";
@@ -71,13 +72,14 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
         </span>
         <Icon name="external" size={16} />
       </a>
-      <Link
-        href="/admin/login"
-        onClick={onNavigate}
-        className="flex min-h-11 items-center rounded-xl px-4 font-heading font-semibold text-primary hover:bg-subtle"
-      >
-        Sign out
-      </Link>
+      <form action={signOut} onSubmit={onNavigate}>
+        <button
+          type="submit"
+          className="flex min-h-11 w-full items-center rounded-xl px-4 text-left font-heading font-semibold text-primary hover:bg-subtle"
+        >
+          Sign out
+        </button>
+      </form>
     </div>
   );
 }

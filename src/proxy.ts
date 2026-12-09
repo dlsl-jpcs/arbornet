@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isAuthConfigured, SESSION_COOKIE, verifySessionToken } from "@/lib/admin/auth";
 
 /**
- * The admin panel has no real login yet (it's a frontend-only demo), so production serves it only
- * when ADMIN_PREVIEW=1 is set. Remove this gate once real authentication is in place.
+ * Admin gate. With an admin account configured (see `npm run admin:create`), every /admin page
+ * except the login page needs a valid session cookie. With no account configured, development
+ * stays open for the demo and production returns 404.
  */
 export function proxy(request: NextRequest) {
-  const isAdmin = request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/");
-  if (isAdmin && process.env.NODE_ENV === "production" && process.env.ADMIN_PREVIEW !== "1") {
-    return new NextResponse("Not found", { status: 404 });
+  const { pathname } = request.nextUrl;
+
+  if (!isAuthConfigured()) {
+    if (process.env.NODE_ENV === "production") return new NextResponse("Not found", { status: 404 });
+    return NextResponse.next();
+  }
+
+  if (pathname === "/admin/login") return NextResponse.next();
+
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!verifySessionToken(token, process.env.ADMIN_SESSION_SECRET)) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
   return NextResponse.next();
 }
